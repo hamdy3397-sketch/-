@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منصة الصيدلي الذكية 2026</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Tajawal', sans-serif; background-color: #f8fafc; }
+        .medical-card { transition: all 0.3s ease; border-right: 4px solid #0284c7; }
+        .medical-card:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.1); }
+    </style>
+</head>
+<body class="p-4">
+    <div class="max-w-4xl mx-auto">
+        <header class="bg-sky-700 text-white p-6 rounded-2xl mb-6 shadow-lg text-center">
+            <h1 class="text-2xl font-bold">منصة الذكاء الصيدلاني (Pharmacist AI)</h1>
+            <p class="text-sky-100 mt-2">تحديثات الأدوية والجرعات الإكلينيكية 2026</p>
+        </header>
+
+        <section class="bg-white p-6 rounded-2xl shadow-sm mb-6">
+            <h2 class="text-xl font-bold mb-4 text-sky-900">🔍 محرك البحث عن الأدوية (Drug Search)</h2>
+            <div class="flex gap-2">
+                <input id="drugSearch" type="text" placeholder="اكتب اسم الدواء (مثال: Metformin)..." class="flex-1 p-3 border-2 border-sky-100 rounded-xl focus:border-sky-500 outline-none">
+                <button onclick="searchDrug()" class="bg-sky-600 text-white px-6 rounded-xl hover:bg-sky-700">بحث</button>
+            </div>
+            <div id="drugResult" class="mt-4 hidden p-4 bg-sky-50 rounded-xl border border-sky-200"></div>
+        </section>
+
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+            <div class="bg-white p-6 rounded-2xl shadow-sm border-t-4 border-emerald-500">
+                <h3 class="font-bold text-lg mb-3">🧮 حاسبة وظائف الكلى (CrCl)</h3>
+                <input id="age" type="number" placeholder="العمر" class="w-full mb-2 p-2 border rounded">
+                <input id="weight" type="number" placeholder="الوزن (كجم)" class="w-full mb-2 p-2 border rounded">
+                <input id="creatinine" type="number" step="0.1" placeholder="Serum Creatinine" class="w-full mb-2 p-2 border rounded">
+                <button onclick="calculateCrCl()" class="w-full bg-emerald-600 text-white p-2 rounded">احسب</button>
+                <p id="crclResult" class="mt-2 font-bold text-emerald-700"></p>
+            </div>
+
+            <div class="bg-white p-6 rounded-2xl shadow-sm border-t-4 border-orange-500">
+                <h3 class="font-bold text-lg mb-3">🧬 الصيدلة الجينية (Pharmacogenomics)</h3>
+                <p class="text-sm text-gray-600">تحقق من تفاعل CYP450 السريع للأدوية الجينية.</p>
+                <ul class="mt-2 text-sm space-y-1">
+                    <li class="bg-orange-50 p-1">● <b>CYP2C19:</b> Clopidogrel resistance</li>
+                    <li class="bg-orange-50 p-1">● <b>HLA-B*5701:</b> Abacavir sensitivity</li>
+                    <li class="bg-orange-50 p-1">● <b>VKORC1:</b> Warfarin dosing</li>
+                </ul>
+            </div>
+        </section>
+
+        <section class="mb-6 text-right">
+            <h2 class="text-xl font-bold mb-4 text-sky-900">🚀 آفاق الصيدلة 2026</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="medical-card bg-white p-4 rounded-xl shadow-sm">
+                    <h4 class="font-bold text-sky-700">الطباعة ثلاثية الأبعاد</h4>
+                    <p class="text-xs text-gray-500">تصميم كبسولات متعددة الجرعات (Polypill) مخصصة لكل مريض.</p>
+                </div>
+                <div class="medical-card bg-white p-4 rounded-xl shadow-sm">
+                    <h4 class="font-bold text-sky-700">المستشعرات الرقمية</h4>
+                    <p class="text-xs text-gray-500">حبوب ذكية تتبع امتثال المريض للعلاج عبر تطبيق الجوال.</p>
+                </div>
+                <div class="medical-card bg-white p-4 rounded-xl shadow-sm">
+                    <h4 class="font-bold text-sky-700">AI Drug Design</h4>
+                    <p class="text-xs text-gray-500">اكتشاف بدائل للأدوية المقطوعة باستخدام محاكاة الذكاء الاصطناعي.</p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        // دالة البحث عن الأدوية (محاكاة لقاعدة بيانات إكلينيكية)
+        const drugData = {
+            "metformin": { moa: "Biguanide; decreases hepatic glucose production.", sideEffects: "GI upset, Lactic Acidosis (rare).", warning: "Renal impairment (eGFR < 30)." },
+            "warfarin": { moa: "Vitamin K Antagonist.", sideEffects: "Bleeding, bruising.", warning: "Narrow therapeutic index, check INR." },
+            "clopidogrel": { moa: "P2Y12 inhibitor.", sideEffects: "Hemorrhage.", warning: "Pharmacogenomic warning: CYP2C19 poor metabolizers." }
+        };
+
+        function searchDrug() {
+            const input = document.getElementById('drugSearch').value.toLowerCase();
+            const resultDiv = document.getElementById('drugResult');
+            const data = drugData[input];
+
+            if (data) {
+                resultDiv.classList.remove('hidden');
+                resultDiv.innerHTML = `
+                    <h3 class="font-bold text-sky-800 text-lg uppercase">${input}</h3>
+                    <p class="text-sm mt-2"><b>Mechanism:</b> ${data.moa}</p>
+                    <p class="text-sm mt-1 text-red-600"><b>Side Effects:</b> ${data.sideEffects}</p>
+                    <p class="text-xs mt-2 p-2 bg-yellow-100 rounded">⚠️ <b>Warning:</b> ${data.warning}</p>
+                `;
+            } else {
+                resultDiv.classList.remove('hidden');
+                resultDiv.innerHTML = "❌ دواء غير مسجل حالياً. ابحث عن (Metformin, Warfarin, Clopidogrel) كمثال.";
+            }
+        }
+
+        // حاسبة الكرياتينين
+        function calculateCrCl() {
+            const age = parseFloat(document.getElementById('age').value);
+            const w = parseFloat(document.getElementById('weight').value);
+            const cr = parseFloat(document.getElementById('creatinine').value);
+            
+            if(age && w && cr) {
+                const res = ((140 - age) * w) / (72 * cr);
+                document.getElementById('crclResult').innerText = `CrCl: ${res.toFixed(2)} mL/min`;
+            } else {
+                alert("يرجى إدخال كافة البيانات");
+            }
+        }
+    </script>
+</body>
+</html>
